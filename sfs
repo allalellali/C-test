@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dino Game</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+        #gameContainer {
+            position: relative;
+        }
+        canvas {
+            border: 2px solid #333;
+            background: white;
+        }
+        #score {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        #gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+        .controls {
+            margin-top: 10px;
+            text-align: center;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="800" height="200"></canvas>
+        <div id="score">Score: 0</div>
+        <div id="gameOver">
+            <h2>Game Over!</h2>
+            <p id="finalScore">Score: 0</p>
+            <button onclick="resetGame()">Play Again</button>
+            <div class="controls">
+                <p>Tap screen or press SPACE to jump</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const gameOverElement = document.getElementById('gameOver');
+        const finalScoreElement = document.getElementById('finalScore');
+
+        // Game variables
+        let dino = {
+            x: 50,
+            y: 150,
+            width: 30,
+            height: 30,
+            dy: 0,
+            jumpPower: 12,
+            grounded: true,
+            color: '#2d5a27'
+        };
+
+        let gravity = 0.8;
+        let obstacles = [];
+        let score = 0;
+        let gameSpeed = 5;
+        let gameRunning = true;
+        let frameCount = 0;
+
+        // Touch controls for mobile
+        canvas.addEventListener('touchstart', jump);
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space') {
+                jump();
+            }
+        });
+
+        function jump() {
+            if (dino.grounded && gameRunning) {
+                dino.dy = -dino.jumpPower;
+                dino.grounded = false;
+            }
+        }
+
+        function createObstacle() {
+            obstacles.push({
+                x: canvas.width,
+                y: 170,
+                width: 20,
+                height: 30,
+                color: '#333'
+            });
+        }
+
+        function update() {
+            if (!gameRunning) return;
+
+            frameCount++;
+            
+            // Update dino
+            dino.dy += gravity;
+            dino.y += dino.dy;
+
+            // Ground collision
+            if (dino.y > 150) {
+                dino.y = 150;
+                dino.dy = 0;
+                dino.grounded = true;
+            }
+
+            // Create obstacles
+            if (frameCount % 100 === 0) {
+                createObstacle();
+            }
+
+            // Update obstacles
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                obstacles[i].x -= gameSpeed;
+
+                // Remove off-screen obstacles
+                if (obstacles[i].x + obstacles[i].width < 0) {
+                    obstacles.splice(i, 1);
+                    score++;
+                    scoreElement.textContent = `Score: ${score}`;
+                    
+                    // Increase game speed every 5 points
+                    if (score % 5 === 0) {
+                        gameSpeed += 0.5;
+                    }
+                }
+
+                // Collision detection
+                if (dino.x < obstacles[i].x + obstacles[i].width &&
+                    dino.x + dino.width > obstacles[i].x &&
+                    dino.y < obstacles[i].y + obstacles[i].height &&
+                    dino.y + dino.height > obstacles[i].y) {
+                    gameOver();
+                }
+            }
+
+            draw();
+            requestAnimationFrame(update);
+        }
+
+        function draw() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw ground
+            ctx.fillStyle = '#666';
+            ctx.fillRect(0, 180, canvas.width, 20);
+
+            // Draw dino
+            ctx.fillStyle = dino.color;
+            ctx.fillRect(dino.x, dino.y, dino.width, dino.height);
+
+            // Draw eye
+            ctx.fillStyle = 'white';
+            ctx.fillRect(dino.x + 20, dino.y + 5, 5, 5);
+
+            // Draw obstacles
+            obstacles.forEach(obstacle => {
+                ctx.fillStyle = obstacle.color;
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+            });
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            finalScoreElement.textContent = `Final Score: ${score}`;
+            gameOverElement.style.display = 'block';
+        }
+
+        function resetGame() {
+            dino.y = 150;
+            dino.dy = 0;
+            dino.grounded = true;
+            obstacles = [];
+            score = 0;
+            gameSpeed = 5;
+            gameRunning = true;
+            frameCount = 0;
+            scoreElement.textContent = `Score: ${score}`;
+            gameOverElement.style.display = 'none';
+            update();
+        }
+
+        // Start the game
+        update();
+    </script>
+</body>
+</html>

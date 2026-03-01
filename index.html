@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Practice German C-Tests at B1, B2, and C1 levels. Fill in the gaps, check your answers, and improve your German." />
+  <title>C-Test</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app-shell">
+
+  
+  <header class="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="#" class="logo" id="navLibrary" aria-label="Home">
+          <div class="logo-icon" aria-hidden="true">🇩🇪</div>
+          <div class="logo-text">
+            DeutschTest
+            <span class="logo-sub">C-Test Practice Platform</span>
+          </div>
+        </a>
+        <nav class="header-nav" role="navigation" aria-label="Main navigation">
+          <button class="nav-btn nav--active" id="navLibrary" aria-current="page">Library</button>
+          <button class="nav-btn" id="navCustom">Eigene Text</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+
+  <main>
+    <div class="container">
+
+
+      <section id="libraryView" aria-label="Text Library">
+
+        <div class="section-header">
+          <h1 class="section-title">Select a C-Test</h1>
+          <div class="level-select-wrapper">
+            <label for="levelSelect" class="sr-only">Select CEFR level</label>
+            <select id="levelSelect" aria-label="CEFR level filter">
+              <option value="B1">B1______________________</option>
+              <option value="B2">B2_________________</option>
+              <option value="C1">C1_____________</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="info-strip" aria-hidden="true">
+          <div class="info-chip"><span class="info-chip-dot"></span>Fill every gap with the missing word part</div>
+          <div class="info-chip"><span class="info-chip-dot"></span>Press Enter to jump to the next gap</div>
+          <div class="info-chip"><span class="info-chip-dot"></span>Submit when ready to see your score</div>
+        </div>
+
+        <div class="library-grid" id="libraryGrid" role="list" aria-label="Available texts">
+        
+        </div>
+
+      </section>
+
+    
+      <section id="testView" class="hidden" aria-label="C-Test exercise">
+
+        <div class="test-header">
+          <div class="test-meta">
+            <h2 class="test-title" id="testTitle">…</h2>
+            <span class="badge" id="testLevelBadge">B1</span>
+          </div>
+          <button class="btn btn-ghost" id="btnBack" aria-label="Back to library" title="Back to library">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Back
+          </button>
+        </div>
+
+      
+        <div class="progress-section" role="progressbar" aria-label="Completion progress">
+          <div class="progress-meta">
+            <span id="progressLabel">0 / 0 gaps filled</span>
+            <span id="progressPct"></span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressBar"></div>
+          </div>
+        </div>
+
+      
+        <div class="text-container" id="testTextContainer" aria-live="off">
+      
+        </div>
+
+        
+        <div class="test-controls">
+          <button class="btn btn-primary btn-large" id="btnSubmit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            Check Answers
+          </button>
+          <button class="btn btn-outline btn-large" id="btnReset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 4v6h6M23 20v-6h-6M20.49 9A9 9 0 005.64 5.64M3.51 15a9 9 0 0014.85 3.36"/></svg>
+            Reset
+          </button>
+        </div>
+
+      
+        <div class="results-panel hidden" id="resultsPanel" role="alert" aria-live="polite">
+          <div class="score-dot" id="scoreDot">
+            <span class="score-pct" id="scorePercent">—</span>
+          </div>
+          <div class="results-detail">
+            <h3>
+              <span id="scoreNumber">0</span> out of <span id="scoreTotal">0</span> correct
+            </h3>
+            <p>
+              Incorrect gaps are <strong>crossed out in red</strong> — the correct answer appears as a green superscript above each one.
+            </p>
+          </div>
+          <div class="results-actions">
+            <button class="btn btn-primary" id="btnTryAgain" onclick="document.getElementById('btnReset').click()">
+              Try Again
+            </button>
+            <button class="btn btn-outline" onclick="document.getElementById('navLibrary').click()">
+              New Text
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      
+      <section id="customView" class="hidden" aria-label="Generate a custom C-Test">
+
+        <div class="custom-header">
+          <h2>Generiere dein eigene C-test</h2>
+          <p>Paste any German text (article, email, story) and the algorithm will automatically create a C-Test for you to practice.</p>
+        </div>
+
+        <div class="custom-panel">
+          <label class="form-label" for="customTextarea">Paste German text here</label>
+          <textarea
+            id="customTextarea"
+            placeholder="Fügen Sie hier Ihren deutschen Text ein. Mindestens zwei Sätze werden benötigt. Der erste Satz wird unverändert angezeigt — die Lücken beginnen ab dem zweiten Satz …"
+            aria-label="German text input for C-Test generation"
+            spellcheck="false"
+          ></textarea>
+
+          <div id="customError" class="custom-error hidden" role="alert"></div>
+
+          <div class="custom-actions">
+            <span class="custom-hint">The first sentence is always shown intact. Gaps begin from sentence 2.</span>
+            <button class="btn btn-primary btn-large" id="btnGenerate">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Generate C-Test
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+    </div><!
+  </main>
+
+
+  <footer class="site-footer">
+    <div class="container">
+      DeutschTest ·  · B1 – C1
+    </div>
+  </footer>
+
+</div>
+
+<script src="texts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
